@@ -1,0 +1,21 @@
+# Secretos y configuración local
+.env
+
+# Datos (se regeneran corriendo el pipeline, no se versionan)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Logs
+logs/
+*.log
