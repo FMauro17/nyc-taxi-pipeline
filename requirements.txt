@@ -1,0 +1,2 @@
+# Dependencias de Python del proyecto.
+# Se van agregando a medida que las necesitamos, con su version fija.
