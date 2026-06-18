@@ -27,9 +27,42 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
 
+
+
+
+  airflow-postgres:
+    image: postgres:16
+    container_name: nyc_airflow_postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow_postgres_data:/var/lib/postgresql/data
+
+
+
+
+  airflow:
+    build: ./airflow
+    container_name: nyc_airflow
+    depends_on:
+      - airflow-postgres
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false" 
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs 
+    command: standalone 
+
+
 volumes:
   minio_data:
   mysql_data:
+  airflow_postgres_data:
 
 
 
