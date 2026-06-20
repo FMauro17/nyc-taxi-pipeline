@@ -1,2 +1,5 @@
-# Dependencias de Python del proyecto.
-# Se van agregando a medida que las necesitamos, con su version fija.
+# Python dependencies of the project
+# They are added as we need them, with their fixed version.
+requests==2.32.3
+boto3==1.43.24
+python-dotenv==1.1.0
