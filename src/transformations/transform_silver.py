@@ -3,7 +3,7 @@ import logging
 import argparse
 from pathlib import Path
 
-from pyspark.sql.functions import unix_timestamp, when, col
+from pyspark.sql.functions import unix_timestamp, when, col, year, month 
 from pyspark.sql.types import IntegerType
 
 # Allow importing modules from the src/folder
@@ -81,6 +81,24 @@ def filter_invalid_rows(df):
     return df
 
 
+def filter_valid_dates(df, target_year: str, target_month: str):
+    """Keep only trips whose pickup date falls in the expected year and months."""
+    rows_before = df.count()
+    logger.info(f"Rows before date filtering: {rows_before}")
+
+    df = df.filter(
+        (year(col("tpep_pickup_datetime")) == int(target_year)) &
+        (month(col("tpep_pickup_datetime")) == int(target_month))
+    )
+
+    rows_after = df.count()
+    logger.info(f"Rows after date filtering: {rows_after}")
+    logger.info(f"Rows removed by date filter: {rows_before - rows_after}")
+
+    return df
+
+
+
 def fill_passenger_nulls(df):
     """Fill null passenger_count with 1 (the most common value)."""
     logger.info("Filling null passenger_count with 1")
@@ -130,6 +148,7 @@ def transform_month (spark, year: str, month: str):
     df = add_trip_duration(df)
     df = fix_ratecode(df)
     df = filter_invalid_rows(df)
+    df = filter_valid_dates(df, year, month)
     df = fill_passenger_nulls(df)
     df = standardize_types(df)
     write_silver(df, year, month)
