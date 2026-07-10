@@ -55,7 +55,8 @@ services:
       - "8080:8080"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
-      - ./airflow/logs:/opt/airflow/logs 
+      - ./airflow/logs:/opt/airflow/logs
+      - ~/.ssh/airflow_key:/opt/airflow/.ssh/airflow_key:ro 
     command: standalone 
 
 
