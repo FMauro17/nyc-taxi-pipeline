@@ -3,7 +3,7 @@ import logging
 import argparse
 from pathlib import Path
 
-from pyspark.sql.functions import hour, col, count, sum, avg, to_date
+from pyspark.sql.functions import hour, col, count, sum, avg, to_date, year, month
 
 # Allow importing modules from the src/folder 
 sys.path.append(str(Path(__file__).resolve().parent.parent)) 
@@ -43,15 +43,17 @@ def aggregate_by_hour(df):
     logger.info("Aggregating metrics by pickup hour") 
 
     df_hourly = (
-        df.withColumn("pickup_hour", hour(col("tpep_pickup_datetime")))
-        .groupBy("pickup_hour")
+        df.withColumn("year", year(col("tpep_pickup_datetime")))
+        .withColumn("month", month(col("tpep_pickup_datetime")))
+        .withColumn("pickup_hour", hour(col("tpep_pickup_datetime")))
+        .groupBy("year", "month", "pickup_hour")
         .agg(
             count("*").alias("trip_count"),
             sum("total_amount").alias("total_revenue"),
             avg("tip_amount").alias("avg_tip"),
             avg("fare_amount").alias("avg_fare"),
         )
-        .orderBy("pickup_hour")
+        .orderBy("year", "month", "pickup_hour")
     )
     return df_hourly
 
@@ -62,13 +64,15 @@ def aggregate_by_zone(df):
     logger.info("Aggregating metrics by pickup zone")
 
     df_zone = (
-        df.groupby("PULocationID")
+        df.withColumn("year", year(col("tpep_pickup_datetime")))
+        .withColumn("month", month(col("tpep_pickup_datetime")))
+        .groupBy("year", "month", "PULocationID")
         .agg(
             count("*").alias("trip_count"),
             sum("total_amount").alias("total_revenue"),
             avg("trip_distance").alias("avg_distance"),
         )
-        .orderBy(col("trip_count").desc())
+        .orderBy("year", "month", col("trip_count").desc())
     )
     return df_zone
 
