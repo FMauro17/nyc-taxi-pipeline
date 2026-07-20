@@ -50,7 +50,8 @@ services:
       - airflow-postgres
     environment:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres:5432/airflow
-      AIRFLOW__CORE__LOAD_EXAMPLES: "false" 
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW_CONN_SSH_MAC: 'ssh://mauroapple@host.docker.internal:22/?key_file=%2Fopt%2Fairflow%2F.ssh%2Fairflow_key' 
     ports:
       - "8080:8080"
     volumes:
