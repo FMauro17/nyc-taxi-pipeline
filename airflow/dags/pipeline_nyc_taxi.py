@@ -18,25 +18,29 @@ with DAG(
     ingest = SSHOperator(
         task_id="ingest_bronze",
         ssh_conn_id="ssh_mac",
-        command=f"{CONDA_SETUP} && python src/ingestion/ingest_bronze.py --year 2024 --month 1 2 3",
+        command=f"{CONDA_SETUP} && python src/ingestion/ingest_bronze.py --year 2024 --months 1 2 3",
         cmd_timeout=None,
     )
 
     silver = SSHOperator(
         task_id="transform_silver",
         ssh_conn_id="ssh_mac",
-        command=f"{CONDA_SETUP} && python src/transformations/transform_silver.py --year 2024 --month 1 2 3",
+        command=f"{CONDA_SETUP} && python src/transformations/transform_silver.py --year 2024 --months 1 2 3",
         cmd_timeout=None,
     )
 
     gold = SSHOperator(
         task_id="transform_gold",
         ssh_conn_id="ssh_mac",
-        command=f"{CONDA_SETUP} && python src/transformations/transform_gold.py --year 2024 --month 1 2 3",
+        command=f"{CONDA_SETUP} && python src/transformations/transform_gold.py --year 2024 --months 1 2 3",
         cmd_timeout=None,
     )
 
-    ingest >> silver >> gold
+    load_mysql = SSHOperator(
+        task_id="load_mysql",
+        ssh_conn_id="ssh_mac",
+        command=f"{CONDA_SETUP} && python src/load/load_metrics.py --year 2024 --months 1 2 3",
+        cmd_timeout=None,
+    )
 
-
-
+    ingest >> silver >> gold >> load_mysql
