@@ -41,7 +41,7 @@ El flujo de datos sigue una arquitectura Medallion (bronze → silver → gold),
 
 ## 🗂️ Estructura del repositorio
 
-![Estructura del repositorio](docs/02_estructura_repo_NYC_Taxi.png)
+![Estructura del repositorio]
 
 ```
 nyc-taxi-pipeline/
